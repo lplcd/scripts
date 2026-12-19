@@ -16,7 +16,7 @@ Source: https://github.com/marimo-team/marimo-gh-pages-template (Apache-2.0)
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#     "jinja2==3.1.3",
+#     "jinja2==3.1.6",
 #     "fire==0.7.0",
 #     "loguru==0.7.0"
 # ]
