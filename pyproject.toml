@@ -1,0 +1,18 @@
+# 開発用の道具だけを置く。各スクリプトの依存は、それぞれのファイルの先頭に書く
+[project]
+name = "scripts"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[dependency-groups]
+dev = [
+    "lefthook==2.3.3",
+    "ruff==0.17.7",
+]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.ruff.lint.per-file-ignores]
+# marimoでは、セルの最後の式が画面に表示され、セルの終わりにreturnが自動で付くため
+"{notebooks,apps}/**/*.py" = ["B018", "PLR1711"]

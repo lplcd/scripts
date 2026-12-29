@@ -1,4 +1,2 @@
 [tools]
 actionlint = "1.7.12"
-lefthook = "2.3.3"
-ruff = "0.17.7"

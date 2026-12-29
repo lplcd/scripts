@@ -5,14 +5,13 @@ on: pull_request
 permissions:
   contents: read
 
-env:
-  UV_SYSTEM_PYTHON: 1
-  # deploy.yml と同じ 7日 の cooldown をかける
-  UV_EXCLUDE_NEWER: "7 days"
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      UV_SYSTEM_PYTHON: 1
+      # deploy.yml と同じ 7日 の cooldown をかける
+      UV_EXCLUDE_NEWER: "7 days"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,10 +38,13 @@ jobs:
           install: true
           cache: true
 
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
       - name: Run Ruff
         run: |
-          ruff check
-          ruff format --check
+          uv run --only-group dev ruff check
+          uv run --only-group dev ruff format --check
 
       - name: Run actionlint
         run: actionlint

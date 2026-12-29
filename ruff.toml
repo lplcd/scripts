@@ -1,8 +1,0 @@
-target-version = "py312"
-
-[lint]
-extend-select = ["I"]
-
-[lint.per-file-ignores]
-# marimoでは、セルの最後の式が画面に表示され、セルの終わりにreturnが自動で付くため
-"{notebooks,apps}/**/*.py" = ["B018", "PLR1711"]
