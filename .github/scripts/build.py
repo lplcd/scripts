@@ -31,7 +31,7 @@ import fire
 
 from loguru import logger
 
-def _export_html_wasm(notebook_path: Path, output_dir: Path, as_app: bool = False) -> bool:
+def _export_html_wasm(notebook_path: Path, output_dir: Path, as_app: bool = False) -> None:
     """Export a single marimo notebook to HTML/WebAssembly format.
 
     This function takes a marimo notebook (.py file) and exports it to HTML/WebAssembly format.
@@ -44,8 +44,8 @@ def _export_html_wasm(notebook_path: Path, output_dir: Path, as_app: bool = Fals
         as_app (bool, optional): Whether to export as an app (run mode) or notebook (edit mode).
                                 Defaults to False.
 
-    Returns:
-        bool: True if export succeeded, False otherwise
+    Raises:
+        Exception: If the export fails, so that the build fails too
     """
     # Convert .py extension to .html for the output file
     output_path: Path = notebook_path.with_suffix(".html")
@@ -73,16 +73,15 @@ def _export_html_wasm(notebook_path: Path, output_dir: Path, as_app: bool = Fals
         logger.debug(f"Running command: {cmd}")
         subprocess.run(cmd, capture_output=True, text=True, check=True)
         logger.info(f"Successfully exported {notebook_path}")
-        return True
     except subprocess.CalledProcessError as e:
         # Handle marimo export errors
         logger.error(f"Error exporting {notebook_path}:")
         logger.error(f"Command output: {e.stderr}")
-        return False
+        raise
     except Exception as e:
         # Handle unexpected errors
         logger.error(f"Unexpected error exporting {notebook_path}: {e}")
-        return False
+        raise
 
 
 def _generate_index(output_dir: Path, template_file: Path, notebooks_data: List[dict] | None = None, apps_data: List[dict] | None = None) -> None:
@@ -130,9 +129,11 @@ def _generate_index(output_dir: Path, template_file: Path, notebooks_data: List[
     except IOError as e:
         # Handle file I/O errors
         logger.error(f"Error generating index.html: {e}")
+        raise
     except jinja2.exceptions.TemplateError as e:
         # Handle template errors
         logger.error(f"Error rendering template: {e}")
+        raise
 
 
 def _export(folder: Path, output_dir: Path, as_app: bool=False) -> List[dict]:
@@ -164,17 +165,18 @@ def _export(folder: Path, output_dir: Path, as_app: bool=False) -> List[dict]:
         logger.warning(f"No notebooks found in {folder}!")
         return []
 
-    # For each successfully exported notebook, add its data to the notebook_data list
-    notebook_data = [
-        {
-            "display_name": (nb.stem.replace("_", " ").title()),
-            "html_path": str(nb.with_suffix(".html")),
-        }
-        for nb in notebooks
-        if _export_html_wasm(nb, output_dir, as_app=as_app)
-    ]
+    # Export each notebook and add its data to the notebook_data list
+    notebook_data = []
+    for nb in notebooks:
+        _export_html_wasm(nb, output_dir, as_app=as_app)
+        notebook_data.append(
+            {
+                "display_name": (nb.stem.replace("_", " ").title()),
+                "html_path": str(nb.with_suffix(".html")),
+            }
+        )
 
-    logger.info(f"Successfully exported {len(notebook_data)} out of {len(notebooks)} files from {folder}")
+    logger.info(f"Successfully exported {len(notebook_data)} files from {folder}")
     return notebook_data
 
 def main(
