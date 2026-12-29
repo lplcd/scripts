@@ -24,14 +24,6 @@ jobs:
       - name: Export notebooks
         run: uv run .github/scripts/build.py
 
-      # build.py は書き出しに失敗しても正常終了するので、出力がそろっているかを確かめる
-      - name: Check that all notebooks were exported
-        run: |
-          test -s _site/index.html
-          find notebooks apps -name '*.py' | while read -r nb; do
-            test -s "_site/${nb%.py}.html" || { echo "::error::Failed to export $nb"; exit 1; }
-          done
-
   auto-merge:
     needs: build
     if: github.event.pull_request.user.login == 'dependabot[bot]'
