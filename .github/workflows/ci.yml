@@ -5,14 +5,13 @@ on: pull_request
 permissions:
   contents: read
 
-env:
-  UV_SYSTEM_PYTHON: 1
-  # deploy.yml と同じ 7日 の cooldown をかける
-  UV_EXCLUDE_NEWER: "7 days"
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      UV_SYSTEM_PYTHON: 1
+      # deploy.yml と同じ 7日 の cooldown をかける
+      UV_EXCLUDE_NEWER: "7 days"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,7 +23,8 @@ jobs:
       - name: Export notebooks
         run: uv run .github/scripts/build.py
 
-  actionlint:
+  # コミット時に lefthook で動く検査を、CI でも修正なしで行う
+  lint:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -38,11 +38,19 @@ jobs:
           install: true
           cache: true
 
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Run Ruff
+        run: |
+          uv run --only-group dev ruff check
+          uv run --only-group dev ruff format --check
+
       - name: Run actionlint
         run: actionlint
 
   auto-merge:
-    needs: [build, actionlint]
+    needs: [build, lint]
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     # マージするため、このジョブにだけ書き込みを許可する

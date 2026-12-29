@@ -9,9 +9,10 @@ import marimo
 app = marimo.App()
 
 with app.setup:
-    import marimo as mo
     import secrets
     import string
+
+    import marimo as mo
 
     # 20文字・英大小+数字(62種)で約119bit。1Passwordの推奨に合わせた値で、
     # 同社は「90bitあれば現実的にどんな攻撃者でも到達不可能」としており、20文字はそれに余裕を持たせた水準
